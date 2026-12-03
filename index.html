@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -92,6 +93,19 @@ body.stat{--accent:#1d4ed8;--bar:#93b4f0}
 #gbig.low b{color:var(--warn)}
 .panel h2{font-size:1rem;margin:0 0 10px}
 select{width:100%;min-width:180px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+body.wide main{max-width:1240px}
+.dmgwrap{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;align-items:start}
+.dl>.panel,.dr .panel{margin-bottom:14px}
+.dr{position:sticky;top:12px}
+@media (max-width:900px){.dmgwrap{grid-template-columns:1fr}.dr{position:static}}
+.bbox{border:1px dashed var(--line);border-radius:10px;padding:10px;margin-bottom:10px;background:var(--bg)}
+.bbox.over{border-color:var(--accent);background:var(--panel)}
+.bhead{font-weight:700;margin-bottom:4px}
+.chip{display:flex;align-items:center;gap:8px;padding:6px 8px;margin-top:6px;border:1px solid var(--line);border-radius:8px;background:var(--panel);cursor:grab;font-size:.85rem;flex-wrap:wrap}
+.chip span{flex:1;min-width:140px}
+.bsel{width:auto;min-width:0!important;padding:3px 6px;font-size:.8rem}
+.bbar{display:flex;gap:8px;flex-wrap:wrap}
+.bbar button{margin:0}
 </style>
 </head>
 <body>
@@ -183,6 +197,7 @@ select{width:100%;min-width:180px;padding:8px 10px;border:1px solid var(--line);
 <p class="note" id="s_note"></p></section>
 </div>
 <div id="tab5" hidden>
+<div class="dmgwrap"><div class="dl">
 <section class="panel"><h2>ステータス入力</h2>
 <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px"><button type="button" id="x_get" style="margin:0">ステータス計算から取得する</button><span class="note" id="x_msg" style="margin:0"></span></div>
 <div class="grid"><div><label for="x_lv">プレイヤーレベル</label><input id="x_lv" type="number" min="1" value="64"></div><div><label for="x_atk">自分の攻撃力</label><input id="x_atk" type="number" min="0" value="0"></div></div>
@@ -196,23 +211,48 @@ select{width:100%;min-width:180px;padding:8px 10px;border:1px solid var(--line);
 <div id="y_w3" hidden><label for="y_pt">人数</label><select id="y_pt"></select></div>
 </div>
 <div class="grid" style="margin-top:12px"><div><label>敵のレベル</label><b id="y_lv" style="font-size:1.4rem;color:var(--accent)">-</b></div><div><label>敵のHP</label><b id="y_hp" style="font-size:1.4rem;color:var(--accent)">-</b></div><div><label>敵の防御力(DEF)</label><b id="y_def" style="font-size:1.4rem;color:var(--accent)">-</b></div></div>
+<div id="y_addw" style="margin-top:12px"><button type="button" id="y_add" style="margin:0">追加する</button></div>
+<div id="y_list"></div>
 </section>
 <section class="panel"><h2>スキル</h2>
-<div class="grid"><div><label for="x_role">職業</label><select id="x_role"></select></div><div><label for="x_sk">スキル</label><select id="x_sk"></select></div></div>
+<div class="grid"><div><label for="x_role">職業</label><select id="x_role"></select></div><div><label>スキル(複数選択可)</label><div id="x_skl"></div></div></div>
 <p class="note" id="x_info" style="margin-top:12px"></p></section>
+<section class="panel"><h2>通常攻撃</h2>
+<div class="grid"><div><label for="n_on">攻撃のしかた</label><select id="n_on"><option value="0">攻撃しない</option><option value="i">何秒に1回攻撃する</option><option value="c">何回攻撃する</option></select></div><div id="n_w2" hidden><label for="n_val" id="n_lab">間隔(秒)</label><input id="n_val" type="number" min="1" step="0.1" value="1"></div></div></section>
 <section class="panel"><h2>メカスキル(使用する/しない)</h2>
 <div class="grid"><div id="m_w_dr"><label for="m_dr">メカドローン・集中射撃(Lv55〜)</label><select id="m_dr"><option value="0">使用しない</option><option value="1">使用する</option></select></div>
 <div id="m_w_pk"><label for="m_pk">メカかぼちゃ(Lv45〜・一般モンスターのみ)</label><select id="m_pk"><option value="0">使用しない</option><option value="1">使用する</option></select><span class="note" id="m_pknote"></span></div></div>
-<div id="m_pkin" hidden class="grid" style="margin-top:12px"><div><label for="m_ch">体力クレパス投資数</label><input id="m_ch" type="number" min="0" value="0"></div><div><label for="m_cd">防御クレパス投資数</label><input id="m_cd" type="number" min="0" value="0"></div><div><label for="m_he">装備の体力強化数値の合計</label><input id="m_he" type="number" min="0" value="0"></div><div><label for="m_de">装備の防御強化数値の合計</label><input id="m_de" type="number" min="0" value="0"></div></div>
+<div id="m_pkin" hidden class="grid" style="margin-top:12px"><div><label for="m_ch">体力クレパス投資数</label><input id="m_ch" type="number" min="0" value="0"></div><div><label for="m_cd">防御クレパス投資数</label><input id="m_cd" type="number" min="0" value="0"></div><div><label for="m_k">最初に範囲内にいる敵の数</label><input id="m_k" type="number" min="1" value="5"></div><div><label for="m_j">残りの敵が範囲に入る発(○発目から)</label><input id="m_j" type="number" min="1" max="5" value="2"></div><div><label for="m_l1">帽子の強化Lv</label><input id="m_l1" type="number" min="0" max="20" value="0"></div><div><label for="m_l2">上衣の強化Lv</label><input id="m_l2" type="number" min="0" max="20" value="0"></div><div><label for="m_l3">下衣の強化Lv</label><input id="m_l3" type="number" min="0" max="20" value="0"></div><input id="m_he" type="hidden" value="0"><input id="m_de" type="hidden" value="0"></div>
 <p class="note" id="m_info" style="margin-top:12px"></p>
-<p class="note">「ステータス計算から取得する」を押すと、クレパス投資数と強化数値も自動で入ります(強化数値: 帽子Lv×10、上衣Lv×8、下衣は体力Lv×4・防御Lv×5)。手で変えることもできます。</p>
+
 </section>
 <section class="panel"><h2>バフ効果</h2>
 <div class="grid"><div><label for="b_on">応援フラッグ(ヒーラーのバフ)</label><select id="b_on"><option value="0">受けていない</option><option value="1">受けている</option></select></div>
-<div id="b_raid" hidden><label for="b_ch">体力クレパス投資数</label><input id="b_ch" type="number" min="0" value="0"></div>
-<div id="b_raid2" hidden><label for="b_cd">防御クレパス投資数</label><input id="b_cd" type="number" min="0" value="0"></div></div>
+</div>
 <p class="note" id="b_info" style="margin-top:12px"></p></section>
-<section class="panel"><h2>結果(単体の敵を想定)</h2><div class="tw" id="r_out"></div></section>
+<section class="panel"><h2>結果(ソロ)</h2><div class="tw" id="r_out"></div></section>
+</div><aside class="dr">
+<section class="panel"><h2>バッチ</h2>
+<div id="b_boxes"></div>
+<div class="bbar"><button type="button" id="b_add">バッチを追加</button><button type="button" id="b_del" class="as off" style="padding:8px 12px;font-size:.85rem">最後のバッチを削除</button></div>
+</section>
+<section class="panel"><h2>サイクル</h2>
+<div class="grid">
+<div><label for="b_mode">サイクルの型</label><select id="b_mode"><option value="once">1回だけ(B1→B2→…)</option><option value="simple">単純サイクル(B1→B2→B3→B1→…)</option><option value="tail">途中からサイクル(B1→B2→B3→B4→B2→…)</option></select></div>
+<div><label for="b_k">周回数</label><input id="b_k" type="number" min="1" value="3"></div>
+<div id="b_sw" hidden><label for="b_s">繰り返しを始めるバッチ(○番目)</label><input id="b_s" type="number" min="1" value="2"></div>
+<div><label for="b_tr">バッチ間の移動時間(秒)</label><input id="b_tr" type="number" min="0" step="0.5" value="0"></div>
+<div><label for="b_gap">待ち時間(効果が未設定のスキル用・秒)</label><input id="b_gap" type="number" min="0" step="0.1" value="0.667"></div>
+<div><label for="b_mv">敵1体ごとの移動時間(秒)</label><input id="b_mv" type="number" min="0" step="0.5" value="0"></div>
+<div><label for="b_mb">バッチ全体の移動時間(秒)</label><input id="b_mb" type="number" min="0" step="0.5" value="0"></div>
+</div></section>
+<section class="panel"><h2>結果(バッチ・サイクル)</h2><div class="tw" id="r_bat"></div></section>
+<section class="panel"><h2>個別計算(手順を1つずつ入力)</h2>
+<div class="grid"><div><label for="q_t">対象の敵</label><select id="q_t"></select></div><div><label for="q_a">手順に追加するもの</label><select id="q_a"></select></div></div>
+<div class="bbar" style="margin:10px 0"><button type="button" id="q_add">追加</button><button type="button" id="q_clr" class="as off" style="padding:8px 12px;font-size:.85rem">手順をクリア</button></div>
+<div id="q_steps"></div>
+<div class="tw" id="q_out" style="margin-top:10px"></div></section>
+</aside></div>
 </div>
 </main>
 
@@ -380,7 +420,7 @@ $('glock').onclick=()=>{
 $('greset').onclick=()=>{locked=false;lv=init.slice();uG=[0,0,0,0];uP=[0,0,0,0];msg=['','','',''];mc=['','','',''];for(let i=0;i<4;i++)upd(i);updTot();};
 let curSub=1;
 function showTab(n){curSub=n;['tab1','tab2','tab3'].forEach((id,k)=>{$(id).hidden=n!=k+1;});['tb1','tb2','tb3'].forEach((id,k)=>{$(id).className=n==k+1?'on':'';});}
-function setTop(t){$('top1').className=t==1?'on':'';$('top2').className=t==2?'on':'';$('subtabs').hidden=t!=1;$('stabs').hidden=t!=2;document.body.classList.toggle('stat',t==2);$('ttl').textContent=t==1?'強化コスト分布シミュレーター':'ステータス計算';$('sub').hidden=t!=1;if(t==2)showStat(curStat);else{$('tab4').hidden=true;$('tab5').hidden=true;}if(t==1)showTab(curSub);else['tab1','tab2','tab3'].forEach(id=>{$(id).hidden=true;});}
+function setTop(t){$('top1').className=t==1?'on':'';$('top2').className=t==2?'on':'';$('subtabs').hidden=t!=1;$('stabs').hidden=t!=2;document.body.classList.toggle('stat',t==2);$('ttl').textContent=t==1?'強化コスト分布シミュレーター':'ステータス計算';$('sub').hidden=t!=1;if(t==2)showStat(curStat);else{$('tab4').hidden=true;$('tab5').hidden=true;}if(t==1)showTab(curSub);else['tab1','tab2','tab3'].forEach(id=>{$(id).hidden=true;});syncWide();}
 $('tb1').onclick=()=>showTab(1);$('tb2').onclick=()=>showTab(2);$('tb3').onclick=()=>showTab(3);$('top1').onclick=()=>setTop(1);$('top2').onclick=()=>setTop(2);
 function remDisp(){
   $('glinkon').disabled=locked;$('gbi').disabled=locked;$('gbt').disabled=locked;$('gmon').disabled=locked;document.querySelectorAll('.mb').forEach(b=>b.disabled=locked);
@@ -489,7 +529,8 @@ $('rgo').onclick=async()=>{
 };
 
 let curStat=1;
-function showStat(n){curStat=n;$('tab4').hidden=n!=1;$('tab5').hidden=n!=2;$('st1').className=n==1?'on':'';$('st2').className=n==2?'on':'';}
+function syncWide(){document.body.classList.toggle('wide',!$('tab5').hidden);}
+function showStat(n){curStat=n;$('tab4').hidden=n!=1;$('tab5').hidden=n!=2;$('st1').className=n==1?'on':'';$('st2').className=n==2?'on':'';syncWide();}
 $('st1').onclick=()=>showStat(1);$('st2').onclick=()=>showStat(2);
 const TIERS=[5,10,15,20,25,30,40,50,60,70,80],SL=['武器','帽子','上衣','下衣'];
 const EQN=[
@@ -531,44 +572,67 @@ $('s_bulk').addEventListener('input',()=>{const v=$('s_bulk').value;if(v==='')re
 calcStat();
 const XR=['アタッカー','タンク','ヒーラー'];
 const XS=[
- [{n:'パンプキンマジック',lv:1,atk:1,h:1,cd:4.5,r:'単体',v:[['通常',1.3],['敵HP30%以下',2.0]]},
+ [{n:'パンプキンマジック',lv:1,atk:1,h:1,cd:4.5,r:'単体',v:[['通常',1.5],['敵HP30%以下',2.5]]},
   {n:'きれいなら やることない!',lv:10,atk:1,h:1,cd:6,r:'最大3体(ターゲット以外2体は減衰)',v:[['直撃',1.8],['巻き込み',0.9]]},
   {n:'こんぺいとう花火～☆',lv:20,atk:1,h:4,cd:9,r:'単体(4ヒットとも同じ1体)',v:[['',1.0]]},
-  {n:'ターボクリーンモードォォ!',lv:30,atk:1,h:1,cd:7.5,r:'最大3体(減衰なし)',v:[['',1.6]]}],
+  {n:'ターボクリーンモードォォ!',lv:30,atk:1,h:1,cd:7.5,r:'最大3体(減衰なし)',v:[['',1.6]]},
+  {n:'通常攻撃',lv:1,atk:1,h:1,cd:1,r:'単体',v:[['',1]],basic:1}],
  [{n:'守護の咆哮',lv:40,atk:0},
   {n:'シールドバッシュ',lv:40,atk:1,h:1,cd:6,r:'最大3体(ターゲット以外減衰あり)',v:[['直撃',3.6],['巻き込み',0.9]]},
   {n:'挑発',lv:40,atk:1,only:'normal',h:1,cd:20,r:'範囲15m(一般モンスターのみ。引き寄せ+1秒気絶)',v:[['',0.4]]},
-  {n:'大地メテオ',lv:40,atk:1,h:1,cd:7.5,r:'最大6体(減衰なし)',v:[['',0.8]]}],
+  {n:'大地メテオ',lv:40,atk:1,h:1,cd:7.5,r:'最大6体(減衰なし)',v:[['',0.8]]},
+  {n:'通常攻撃',lv:1,atk:1,h:1,cd:1,r:'単体',v:[['',1]],basic:1}],
  [{n:'パンプキンジュースシャワー',lv:40,atk:0},
   {n:'ほこり払い',lv:40,atk:1,h:1,cd:6,r:'最大3体(ターゲット以外減衰)',v:[['直撃',1.44],['巻き込み',0.72]]},
   {n:'応援フラッグ',lv:40,atk:0},
-  {n:'ホタルの護衛',lv:40,atk:1,h:5,cd:7.5,r:'基本は単体(5回未満で倒したら余りは他の敵へ・最大5体)',v:[['',0.77]]}]];
-function xBuild(){
+  {n:'ホタルの護衛',lv:40,atk:1,h:5,cd:7.5,r:'基本は単体(5回未満で倒したら余りは他の敵へ・最大5体)',v:[['',0.75]]},
+  {n:'通常攻撃',lv:1,atk:1,h:1,cd:1,r:'単体',v:[['',1]],basic:1}]];
+let xSel={},xInit={},xSeq=0;
+function xBuild(ev){
+  if(ev&&ev.target&&ev.target.closest&&ev.target.closest('#x_skl'))return;
   const lv=Math.max(1,Math.floor(+$('x_lv').value||1));
   const rs=$('x_role'),prevR=rs.value,roles=lv>=40?[0,1,2]:[0];
   rs.innerHTML=roles.map(r=>'<option value="'+r+'">'+XR[r]+'</option>').join('');
   rs.value=roles.includes(+prevR)?prevR:'0';
-  const r=+rs.value,sk=$('x_sk'),prevS=sk.value;
-  const list=XS[r].map((s,i)=>({s,i})).filter(o=>lv>=o.s.lv);
+  const r=+rs.value,list=XS[r].map((s,i)=>({s,i})).filter(o=>lv>=o.s.lv&&!o.s.basic);
   const can=o=>o.s.atk&&(!o.s.only||o.s.only===curKind);
-  sk.innerHTML=list.map(o=>'<option value="'+o.i+'"'+(can(o)?'':' disabled')+'>S'+(o.i+1)+' '+o.s.n+(!o.s.atk?'(攻撃ではないため選択不可)':!can(o)?'(一般モンスターのみ)':'')+'</option>').join('');
-  const ok=list.filter(can).map(o=>String(o.i));
-  sk.value=ok.includes(prevS)?prevS:(ok[0]||'');
-  const s=XS[r][+sk.value];
-  $('x_info').innerHTML=s&&s.atk?'スキル係数: '+s.v.map(a=>(a[0]?a[0]+' ':'')+'×'+a[1]).join(' / ')+(s.h>1?'(×'+s.h+'ヒット)':'')+'<br>範囲: '+s.r+'<br>クールダウン: '+s.cd+'秒':'';
+  if(!xInit[r]){xInit[r]=1;const f=list.find(can);if(f)xSel[r+':'+f.i]=++xSeq;}
+  $('x_skl').innerHTML=list.map(o=>'<label class="tg"><input type="checkbox" data-k="'+r+':'+o.i+'"'+(can(o)?'':' disabled')+(can(o)&&xSel[r+':'+o.i]?' checked':'')+'>S'+(o.i+1)+' '+o.s.n+(!o.s.atk?'(攻撃ではないため選択不可)':!can(o)?'(一般モンスターのみ)':'')+'</label>').join('');
 }
+['input','change'].forEach(t=>$('x_skl').addEventListener(t,e=>{const c=e.target.closest('input');if(c)xSel[c.dataset.k]=c.checked?(xSel[c.dataset.k]||++xSeq):false;}));
 $('tab5').addEventListener('input',xBuild);$('tab5').addEventListener('change',xBuild);
-const ENEMY={"世界樹教団":{"一般モンスター":{"陽風の森":[["森の妖精",1,30,1],["露の妖精",3,45,2],["新芽の妖精",5,55,2],["陽花の妖精",6,60,2],["森の獣人斥候",8,80,3],["森の獣人罠猟師",10,85,3]],"陽枝の深森":[["エルフの森番",12,100,3],["さすらう風精霊",14,115,4],["落ち葉のエルフ森番",17,130,5],["そよ風精霊",19,145,5]],"月霧の湿地":[["苔背のヒキガエル",20,150,6],["湿地ヒキガエルの使い魔",21,155,6],["水草の妖精",21,155,6],["沼火の鬼火",22,160,6],["見習い湿地魔女",23,170,6]],"月暈の沼谷":[["黒沼のヒキガエル",24,175,6],["月明かりの鬼火",25,185,7],["月影魔女",25,180,7],["蒼白の鬼火",26,185,7]],"灰霧の墓地":[["目覚めたての亡霊",26,180,7],["灰火の鬼火",26,185,7],["さまよう亡霊",27,190,7],["やせ細った影",27,195,7],["霧の影",28,205,8]],"灰影の墓丘":[["墓場の影",29,210,8],["哭声幽霊",29,220,8],["灰亡霊",30,210,8],["灰色の哭声幽霊",30,215,8]],"霜星の雪丘":[["雪花の妖精",30,205,8],["霜熊の獣人",31,220,8],["霜の鬼火",32,225,8],["氷精霊",33,230,9],["雪盲の影",33,235,9]],"燠火の溶岩窟":[["燠火のトカゲ",34,235,9],["溶岩の鬼火",35,240,9],["燠火の精霊",35,245,9],["火傷の獣人",36,250,9],["燠火の子竜",37,255,9]],"黎明光の根洞":[["黎明の妖精",37,250,9],["根絡みの亡霊",38,265,10],["根のゴーレム",38,260,10],["黎明の番精霊",39,265,10],["黎明エルフの守護兵",39,270,10],["黎明の竜鱗兵",40,275,10]]},"フィールドボス":{"陽風の森":[["幼い竜",5,300,5]],"陽枝の深森":[["古の風精霊",15,620,10]],"月霧の湿地":[["沼地魔女見習い長",23,890,15]],"月暈の沼谷":[["大湿地魔女",25,960,16]],"灰影の墓丘":[["墓守の大亡霊",30,1150,18]],"霜星の雪丘":[["霜星の古の精霊",34,1250,21]],"黎明光の根洞":[["黎明光の守護者",40,1450,24]]}},"モナティアム":{"一般モンスター":{"黄昏森の国境":[["黄昏蝶の妖精",41,320,10],["茨藪の獣人",41,320,10],["国境エルフの斥候",42,330,10],["黄昏花の精霊",42,330,10],["薄暮の狼獣人",43,335,10]],"歯車野":[["野原の風精霊",44,340,10],["故障した偵察ドローン",44,350,10],["歯車刃の収穫機",45,350,10],["鎌使いの野ねずみ獣人",45,350,10],["油灯の鬼火",46,355,10]],"街灯工業地帯":[["巡回ドローン（旧型）",47,365,11],["牽引アームオートマタ",47,365,11],["溶接花火インプボット",48,370,11],["廃品圧縮ゴーレム",48,370,11],["過負荷配電精霊",49,380,11]],"信号灯の廃線":[["線路清掃ボット",50,385,11],["信号灯の幽霊",50,385,11],["廃線トロッコゴーレム",51,390,11],["切断機オートマタ",51,390,11],["スパーク精霊",52,400,11]],"溶鉄色の煙突地区":[["煤まみれインプボット",53,405,12],["廃棄清掃ドローン",53,405,12],["圧着プレスゴーレム",54,415,12],["耐熱服のモグラ獣人",54,415,12],["灰塵精霊",55,420,12]],"雷鉄塔の尾根":[["落雷精",56,430,12],["送電監視ドローン",56,430,12],["コイル蜘蛛ボット",57,435,12],["避雷騎士オートマタ",57,435,12],["雷雲ワイバーン",58,440,13]],"動力核深部":[["コア警備オートマタ",59,450,13],["冷却散布ドローン",59,450,13],["溶解スライムコア",60,455,13],["暴走電力精霊",60,455,13],["監視眼レンズ",60,455,13]]},"フィールドボス":{"黄昏森の国境":[["黄昏森の大族長",43,2256,25]],"歯車野":[["錆びた番兵ギガント",46,2400,27]],"街灯工業地帯":[["工業地帯監督オートマタ",49,2544,29]],"信号灯の廃線":[["廃線機関長の幽霊",52,2688,30]],"溶鉄色の煙突地区":[["溶鉱炉コアゴーレム",55,2832,32]],"雷鉄塔の尾根":[["雷鉄塔の守護機",58,2976,33]],"動力核深部":[["深部監視管制塔",60,3072,35]]}},"獣人村":{"一般モンスター":{"瀬の森":[["瀬の森の妖精",61,520,14],["おびえた角鹿の獣人",61,520,14],["瀬辺の水精",62,530,15],["茂みのエルフ狩人",62,530,15],["瀬の森の風精",63,535,15]],"草の尾根":[["尾根の野花の妖精",64,545,15],["草むらのオオヤマネコ",64,545,15],["ひづめの猪",65,550,15],["尾根の鷹の精霊",65,550,15],["たてがみ狼の斥候",66,560,15]],"狩り道":[["狩り道の勢子犬",67,570,16],["剛毛のアナグマ",67,570,16],["牙の猪",68,575,16],["罠牙の山猫",68,575,16],["影の豹",69,585,16]],"牧草地":[["牧草の露の妖精",70,590,16],["幼い角バイソン",70,590,16],["牧草地のたてがみ馬",71,600,17],["突進する角バイソン",71,600,17],["バイソンの群れの先鋒",72,610,17]],"狼峠":[["峠道の風の精霊",73,615,17],["灰色のたてがみ狼",73,615,17],["峠の影狼",74,625,17],["狼の群れの追い手",74,625,17],["牙の頭領狼",74,625,17]],"茨の藪":[["棘花の妖精",75,630,17],["茂みのアナグマ戦士",75,630,17],["茂みの迷路の山猫",76,640,18],["茨の藪の爪熊",76,640,18],["大棘の猪",76,640,18]],"岩の崖":[["崖の風の妖精",77,650,18],["断崖のひづめ山羊",77,650,18],["断崖の猛禽の精霊",78,655,18],["岩獅子の狩人",78,655,18],["大岩獅子",78,655,18]],"大平原":[["平原の露の妖精",79,665,18],["大移動の先発バイソン",79,665,18],["平原のたてがみ獅子",80,670,18],["雷ひづめのバイソン",80,670,18],["大移動の見張り巨獣",80,670,18]]},"フィールドボス":{"瀬の森":[["瀬の渡りの大角の頭",63,4825,36]],"草の尾根":[["草の尾根のたてがみ大将",66,5040,38]],"狩り道":[["狩り道の群れの大将",69,5255,39]],"牧草地":[["牧草地のバイソン大将",72,5470,41]],"狼峠":[["狼峠の狼王",74,5615,42]],"茨の藪":[["茨の藪の熊王",76,5760,43]],"岩の崖":[["岩の崖の獅子王",78,5905,44]],"大平原":[["雷角の大君主",80,6050,45]]}},"幽霊の沼":{"一般モンスター":{"霧の道":[["いたずらランタン",81,760,21],["郵便幽霊",81,760,21],["水たまりゼリー",82,770,21],["なくした鍵",82,770,21],["提灯コウモリ",83,780,21]],"野菜の家庭菜園":[["麦わら帽子カラス",84,790,22],["じょうろ精霊",84,790,22],["逃げるバケツ",85,795,22],["傘の幽霊",85,795,22],["泣き虫ヒキガエル",86,805,22]],"お使い道":[["うわさのチラシ",87,815,22],["おしゃべり箱",87,815,22],["通せんぼ看板",88,825,23],["お使いかばん",88,825,23],["紙コウモリ",89,835,23]],"写真館横丁":[["いたずらカメラ",90,840,23],["フィルムの怪物",90,840,23],["セルフタイマー",91,850,23],["額縁幽霊",91,850,23],["フラッシュコウモリ",92,860,24]],"劇場前":[["台本の山",93,870,24],["仮面幽霊",93,870,24],["検札係",94,880,24],["拍手人形",94,880,24],["カーテンモンスター",94,880,24]],"屋根道":[["配達ポスト",95,885,24],["ほうき幽霊",95,885,24],["物干しロープグモ",96,895,25],["屋根猫",96,895,25],["煙突の煙",96,895,25]],"時計塔":[["振り子コウモリ",97,905,25],["鐘綱グモ",97,905,25],["寝坊した時計",98,915,25],["風の手紙",98,915,25],["屋根鳩",98,915,25]],"沼の果て":[["満月ゼリー",99,925,25],["星明かりの鬼",99,925,25],["霧の羊",100,930,26],["迷子の幽霊",100,930,26],["ランタンの鳥",100,930,26]]},"フィールドボス":{"霧の道":[["迷子の郵便かばん",83,7015,53]],"野菜の家庭菜園":[["畑のかかし",86,7260,54]],"お使い道":[["忘れ物ロッカー",89,7500,56]],"写真館横丁":[["集合写真カメラ",92,7740,58]],"劇場前":[["最後の進行表",94,7905,59]],"屋根道":[["大きな洗濯かご",96,8065,60]],"時計塔":[["壊れた大時計",98,8225,62]],"沼の果て":[["沼の果ての大灯籠",100,8385,63]]}},"レイドボス":[["竜鱗の守護者",10,[3200,5600,7520,8960],8],["墓守の石像亡霊",28,[13800,24150,32430,38640],17],["燠火の竜鱗の暴君",37,[19600,34300,46060,54880],22],["封印された試作ギガント",50,[42000,73500,98700,117600],26],["暴走する動力核",55,[62000,108500,145700,173600],31],["古森の牙君主",65,[86000,150500,202100,240800],37],["地鳴りの巨獣",75,[114000,199500,267900,319200],42]]};
-let curEnemy=null,curKind='normal';
+const ENEMY={"世界樹教団":{"一般モンスター":{"陽風の森":[["森の妖精",1,30,1],["露の妖精",3,45,2],["新芽の妖精",5,55,2],["陽花の妖精",6,60,2],["森の獣人斥候",8,80,3],["森の獣人罠猟師",10,85,3]],"陽枝の深森":[["エルフの森番",12,100,3],["さすらう風精霊",14,115,4],["落ち葉のエルフ森番",17,130,5],["そよ風精霊",19,145,5]],"月霧の湿地":[["苔背のヒキガエル",20,150,6],["湿地ヒキガエルの使い魔",21,155,6],["水草の妖精",21,155,6],["沼火の鬼火",22,160,6],["見習い湿地魔女",23,170,6]],"月暈の沼谷":[["黒沼のヒキガエル",24,175,6],["月明かりの鬼火",25,185,7],["月影魔女",25,180,7],["蒼白の鬼火",26,185,7]],"灰霧の墓地":[["目覚めたての亡霊",26,180,7],["灰火の鬼火",26,185,7],["さまよう亡霊",27,190,7],["やせ細った影",27,195,7],["霧の影",28,205,8]],"灰影の墓丘":[["墓場の影",29,210,8],["哭声幽霊",29,220,8],["灰亡霊",30,210,8],["灰色の哭声幽霊",30,215,8]],"霜星の雪丘":[["雪花の妖精",30,205,8],["霜熊の獣人",31,220,8],["霜の鬼火",32,225,8],["氷精霊",33,230,9],["雪盲の影",33,235,9]],"燠火の溶岩窟":[["燠火のトカゲ",34,235,9],["溶岩の鬼火",35,240,9],["燠火の精霊",35,245,9],["火傷の獣人",36,250,9],["燠火の子竜",37,255,9]],"黎明光の根洞":[["黎明の妖精",37,250,9],["根絡みの亡霊",38,265,10],["根のゴーレム",38,260,10],["黎明の番精霊",39,265,10],["黎明エルフの守護兵",39,270,10],["黎明の竜鱗兵",40,275,10]]},"フィールドボス":{"陽風の森":[["幼い竜",5,300,5]],"陽枝の深森":[["古の風精霊",15,620,10]],"月霧の湿地":[["沼地魔女見習い長",23,890,15]],"月暈の沼谷":[["大湿地魔女",25,960,16]],"灰影の墓丘":[["墓守の大亡霊",30,1150,18]],"霜星の雪丘":[["霜星の古の精霊",34,1250,21]],"黎明光の根洞":[["黎明光の守護者",40,1450,24]]}},"モナティアム":{"一般モンスター":{"黄昏森の国境":[["黄昏蝶の妖精",41,320,10],["茨藪の獣人",41,320,10],["国境エルフの斥候",42,330,10],["黄昏花の精霊",42,330,10],["薄暮の狼獣人",43,335,10]],"歯車野":[["野原の風精霊",44,340,10],["故障した偵察ドローン",44,350,10],["歯車刃の収穫機",45,350,10],["鎌使いの野ねずみ獣人",45,350,10],["油灯の鬼火",46,355,10]],"街灯工業地帯":[["巡回ドローン（旧型）",47,365,11],["牽引アームオートマタ",47,365,11],["溶接花火インプボット",48,370,11],["廃品圧縮ゴーレム",48,370,11],["過負荷配電精霊",49,380,11]],"信号灯の廃線":[["線路清掃ボット",50,385,11],["信号灯の幽霊",50,385,11],["廃線トロッコゴーレム",51,390,11],["切断機オートマタ",51,390,11],["スパーク精霊",52,400,11]],"溶鉄色の煙突地区":[["煤まみれインプボット",53,405,12],["廃棄清掃ドローン",53,405,12],["圧着プレスゴーレム",54,415,12],["耐熱服のモグラ獣人",54,415,12],["灰塵精霊",55,420,12]],"雷鉄塔の尾根":[["落雷精",56,430,12],["送電監視ドローン",56,430,12],["コイル蜘蛛ボット",57,435,12],["避雷騎士オートマタ",57,435,12],["雷雲ワイバーン",58,440,13]],"動力核深部":[["コア警備オートマタ",59,450,13],["冷却散布ドローン",59,450,13],["溶解スライムコア",60,455,13],["暴走電力精霊",60,455,13],["監視眼レンズ",60,455,13]]},"フィールドボス":{"黄昏森の国境":[["黄昏森の大族長",43,2256,25]],"歯車野":[["錆びた番兵ギガント",46,2400,27]],"街灯工業地帯":[["工業地帯監督オートマタ",49,2544,29]],"信号灯の廃線":[["廃線機関長の幽霊",52,2688,30]],"溶鉄色の煙突地区":[["溶鉱炉コアゴーレム",55,2832,32]],"雷鉄塔の尾根":[["雷鉄塔の守護機",58,2976,33]],"動力核深部":[["深部監視管制塔",60,3072,35]]}},"獣人村":{"一般モンスター":{"瀬の森":[["瀬の森の妖精",61,520,14],["おびえた角鹿の獣人",61,520,14],["瀬辺の水精",62,530,15],["茂みのエルフ狩人",62,530,15],["瀬の森の風精",63,535,15]],"草の尾根":[["尾根の野花の妖精",64,545,15],["草むらのオオヤマネコ",64,545,15],["ひづめの猪",65,550,15],["尾根の鷹の精霊",65,550,15],["たてがみ狼の斥候",66,560,15]],"狩り道":[["狩り道の勢子犬",67,570,16],["剛毛のアナグマ",67,570,16],["牙の猪",68,575,16],["罠牙の山猫",68,575,16],["影の豹",69,585,16]],"牧草地":[["牧草の露の妖精",70,590,16],["幼い角バイソン",70,590,16],["牧草地のたてがみ馬",71,600,17],["突進する角バイソン",71,600,17],["バイソンの群れの先鋒",72,610,17]],"狼峠":[["峠道の風の精霊",73,615,17],["灰色のたてがみ狼",73,615,17],["峠の影狼",74,625,17],["狼の群れの追い手",74,625,17],["牙の頭領狼",74,625,17]],"茨の藪":[["棘花の妖精",75,630,17],["茂みのアナグマ戦士",75,630,17],["茂みの迷路の山猫",76,640,18],["茨の藪の爪熊",76,640,18],["大棘の猪",76,640,18]],"岩の崖":[["崖の風の妖精",77,650,18],["断崖のひづめ山羊",77,650,18],["断崖の猛禽の精霊",78,655,18],["岩獅子の狩人",78,655,18],["大岩獅子",78,655,18]],"大平原":[["平原の露の妖精",79,665,18],["大移動の先発バイソン",79,665,18],["平原のたてがみ獅子",80,670,18],["雷ひづめのバイソン",80,670,18],["大移動の見張り巨獣",80,670,18]]},"フィールドボス":{"瀬の森":[["瀬の渡りの大角の頭",63,4825,36]],"草の尾根":[["草の尾根のたてがみ大将",66,5040,38]],"狩り道":[["狩り道の群れの大将",69,5255,39]],"牧草地":[["牧草地のバイソン大将",72,5470,41]],"狼峠":[["狼峠の狼王",74,5615,42]],"茨の藪":[["茨の藪の熊王",76,5760,43]],"岩の崖":[["岩の崖の獅子王",78,5905,44]],"大平原":[["雷角の大君主",80,6050,45]]}},"幽霊の沼":{"一般モンスター":{"霧の道":[["いたずらランタン",81,760,21],["郵便幽霊",81,760,21],["水たまりゼリー",82,770,21],["なくした鍵",82,770,21],["提灯コウモリ",83,780,21]],"野菜の家庭菜園":[["麦わら帽子カラス",84,790,22],["じょうろ精霊",84,790,22],["逃げるバケツ",85,795,22],["傘の幽霊",85,795,22],["泣き虫ヒキガエル",86,805,22]],"お使い道":[["うわさのチラシ",87,815,22],["おしゃべり箱",87,815,22],["通せんぼ看板",88,825,23],["お使いかばん",88,825,23],["紙コウモリ",89,835,23]],"写真館横丁":[["いたずらカメラ",90,840,23],["フィルムの怪物",90,840,23],["セルフタイマー",91,850,23],["額縁幽霊",91,850,23],["フラッシュコウモリ",92,860,24]],"劇場前":[["台本の山",93,870,24],["仮面幽霊",93,870,24],["検札係",94,880,24],["拍手人形",94,880,24],["カーテンモンスター",94,880,24]],"屋根道":[["配達ポスト",95,885,24],["ほうき幽霊",95,885,24],["物干しロープグモ",96,895,25],["屋根猫",96,895,25],["煙突の煙",96,895,25]],"時計塔":[["振り子コウモリ",97,905,25],["鐘綱グモ",97,905,25],["寝坊した時計",98,915,25],["風の手紙",98,915,25],["屋根鳩",98,915,25]],"沼の果て":[["満月ゼリー",99,925,25],["星明かりの鬼",99,925,25],["霧の羊",100,930,26],["迷子の幽霊",100,930,26],["ランタンの鳥",100,930,26]]},"フィールドボス":{"霧の道":[["迷子の郵便かばん",83,7015,53]],"野菜の家庭菜園":[["畑のかかし",86,7260,54]],"お使い道":[["忘れ物ロッカー",89,7500,56]],"写真館横丁":[["集合写真カメラ",92,7740,58]],"劇場前":[["最後の進行表",94,7905,59]],"屋根道":[["大きな洗濯かご",96,8065,60]],"時計塔":[["壊れた大時計",98,8225,62]],"沼の果て":[["沼の果ての大灯籠",100,8385,63]]}},"レイドボス":[["竜鱗の守護者",10,[3200,5600,7520,8960],8],["墓守の石像亡霊",28,[13800,24150,32430,38640],17],["燠火の竜鱗の暴君",37,[19600,34300,46060,54880],22],["封印された試作ギガント",50,[42000,73500,98700,117600],26],["暴走する動力核",55,[62000,108500,145700,173600],31],["古森の牙君主",65,[94600,165550,222310,264880],37],["地鳴りの巨獣",75,[131000,229250,307850,366800],42],["イベントレイドボス",94,[39525,69169,92884,110670],59]]};
+let curEnemy=null,curKind='normal',extras=[];
 function fillSel(id,items,keep){const e=$(id),p=e.value;e.innerHTML=items.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('');if(keep&&items.some(x=>String(x[0])===p))e.value=p;}
-function yShow(lv,hp,df){curEnemy=lv==null?null:{lv,hp,def:df};$('y_lv').textContent=lv==null?'-':lv;$('y_hp').textContent=lv==null?'-':fmt(hp);$('y_def').textContent=lv==null?'-':df;}
+function yShow(lv,hp,df,nm){curEnemy=lv==null?null:{lv,hp,def:df,name:nm};$('y_lv').textContent=lv==null?'-':lv;$('y_hp').textContent=lv==null?'-':fmt(hp);$('y_def').textContent=lv==null?'-':df;yExtraUI();}
+let nb=1,bat=[];
+const batOpts=k=>Array.from({length:nb},(_,j)=>'<option value="'+(j+1)+'"'+(j+1===k?' selected':'')+'>B'+(j+1)+'</option>').join('');
+function soloRender(){
+  $('y_list').innerHTML=extras.map((e,i)=>'<div class="chip" draggable="true" data-l="'+i+'"><span>'+(i+1)+'体目: '+e.name+'(Lv'+e.lv+' / HP '+fmt(e.hp)+' / DEF '+e.def+')</span><select class="bsel lsel">'+batOpts(1)+'</select><button type="button" class="as" data-tob="'+i+'">バッチへ追加</button><button type="button" class="as off" data-ldel="'+i+'">削除</button></div>').join('');
+}
+function bRender(){
+  let h='';
+  for(let k=1;k<=nb;k++){
+    const list=bat.map((e,i)=>({e,i})).filter(o=>o.e.b===k);
+    h+='<div class="bbox" data-b="'+k+'"><div class="bhead">B'+k+'<span class="note" style="margin-left:8px">'+list.length+'体</span></div>'
+     +(list.length?list.map(o=>'<div class="chip" draggable="true" data-i="'+o.i+'"><span>'+o.e.name+' Lv'+o.e.lv+' / HP '+fmt(o.e.hp)+' / DEF '+o.e.def+'</span><select class="bsel" data-i="'+o.i+'">'+batOpts(k)+'</select><button type="button" class="as" data-copy="'+o.i+'">コピー</button><button type="button" class="as off" data-del="'+o.i+'">削除</button></div>').join(''):'<div class="note">ここに敵をドラッグ</div>')+'</div>';
+  }
+  $('b_boxes').innerHTML=curKind==='normal'?h:'<p class="note">フィールドボス・レイドボスは1体として計算します。</p>';
+  $('b_del').disabled=nb<=1;
+  soloRender();
+}
+function yExtraUI(){
+  const ok=curKind==='normal'&&curEnemy;
+  $('y_addw').hidden=!ok;if(!ok){extras=[];bat=[];nb=1;}
+  bRender();
+}
 function yBuild(ev){
   const t=ev&&ev.target&&ev.target.id,reg=$('y_reg').value,raid=reg==='レイドボス';
   $('y_w1').hidden=raid;$('y_w2').hidden=raid;$('y_w3').hidden=!raid;
   if(raid){
     const arr=ENEMY[reg];
     if(t!=='y_en'&&t!=='y_pt'){fillSel('y_en',arr.map((e,i)=>[i,e[0]+'(Lv'+e[1]+')']),false);fillSel('y_pt',[[0,'1人(ソロ)'],[1,'2人'],[2,'3人'],[3,'4人']],true);}
-    curKind='raid';const e=arr[+$('y_en').value];yShow(e[1],e[2][+$('y_pt').value],e[3]);return;
+    curKind='raid';const e=arr[+$('y_en').value];yShow(e[1],e[2][+$('y_pt').value],e[3],e[0]);return;
   }
   if(t!=='y_en'){
     fillSel('y_cat',Object.keys(ENEMY[reg]).map(k=>[k,k]),true);
@@ -579,20 +643,42 @@ function yBuild(ev){
   }
   curKind=$('y_cat').value==='一般モンスター'?'normal':'field';
   const arr=(ENEMY[reg][$('y_cat').value]||{})[$('y_area').value]||[],e=arr[+$('y_en').value];
-  e?yShow(e[1],e[2],e[3]):yShow(null);
+  e?yShow(e[1],e[2],e[3],e[0]):yShow(null);
 }
 fillSel('y_reg',Object.keys(ENEMY).map(k=>[k,k]),false);
 $('y_box').addEventListener('change',yBuild);
+$('y_box').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='y_add'&&curEnemy&&curKind==='normal'){extras.push({lv:curEnemy.lv,hp:curEnemy.hp,def:curEnemy.def,name:curEnemy.name});bRender();rBuild();}
+  else if(b.dataset.tob!==undefined){const sel=b.parentElement.querySelector('.lsel'),i=+b.dataset.tob;if(extras[i]){bat.push({...extras[i],b:+sel.value});bRender();rBuild();}}
+  else if(b.dataset.ldel!==undefined){extras.splice(+b.dataset.ldel,1);bRender();rBuild();}
+});
+$('y_list').addEventListener('dragstart',e=>{const c=e.target.closest('.chip');if(c){e.dataTransfer.setData('text/plain','L:'+c.dataset.l);e.dataTransfer.effectAllowed='copy';}});
+$('b_boxes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.del!==undefined){bat.splice(+b.dataset.del,1);bRender();rBuild();}
+  else if(b.dataset.copy!==undefined){const i=+b.dataset.copy;bat.splice(i+1,0,{...bat[i]});bRender();rBuild();}});
+$('b_boxes').addEventListener('change',e=>{const x=e.target.closest('.bsel');if(x&&x.dataset.i!==undefined){bat[+x.dataset.i].b=+x.value;bRender();}});
+$('b_boxes').addEventListener('dragstart',e=>{const c=e.target.closest('.chip');if(c){e.dataTransfer.setData('text/plain','B:'+c.dataset.i);e.dataTransfer.effectAllowed='move';}});
+$('b_boxes').addEventListener('dragover',e=>{const bx=e.target.closest('.bbox');if(bx){e.preventDefault();bx.classList.add('over');}});
+$('b_boxes').addEventListener('dragleave',e=>{const bx=e.target.closest('.bbox');if(bx)bx.classList.remove('over');});
+$('b_boxes').addEventListener('drop',e=>{const bx=e.target.closest('.bbox');if(!bx)return;e.preventDefault();bx.classList.remove('over');
+  const d=(e.dataTransfer.getData('text/plain')||'').split(':'),i=+d[1],k=+bx.dataset.b;
+  if(d[0]==='L'&&extras[i])bat.push({...extras[i],b:k});
+  else if(d[0]==='B'&&bat[i])bat[i].b=k;
+  else return;
+  bRender();rBuild();});
+$('b_add').onclick=()=>{if(curKind!=='normal')return;nb++;bRender();rBuild();};
+$('b_del').onclick=()=>{if(nb>1){bat.forEach(e=>{if(e.b===nb)e.b=nb-1;});nb--;bRender();rBuild();}};
 yBuild();
 $('x_get').onclick=()=>{
   if(!lastStat){$('x_msg').textContent='ステータス計算から取得できませんでした(レベルが不足している装備があります)。';return;}
   $('x_lv').value=lastStat.lv;$('x_atk').value=lastStat.atk;
   $('x_msg').textContent='ステータス計算から取得しました(プレイヤーレベル '+lastStat.lv+'、攻撃力 '+fmt(lastStat.atk)+')。';
-  const E=lastStat.en;$('m_ch').value=lastStat.ch;$('m_cd').value=lastStat.cd;$('m_he').value=E[2]*8+E[3]*4;$('m_de').value=E[1]*10+E[3]*5;
-  $('b_ch').value=lastStat.ch;$('b_cd').value=lastStat.cd;
-  xBuild();mBuild();bBuild();rBuild();
+  const E=lastStat.en;$('m_ch').value=lastStat.ch;$('m_cd').value=lastStat.cd;$('m_l1').value=E[1];$('m_l2').value=E[2];$('m_l3').value=E[3];
+    xBuild();mBuild();bBuild();rBuild();
 };
 function mBuild(ev){
+  const L=i=>Math.max(0,Math.min(20,Math.floor(+$('m_l'+i).value||0)));$('m_he').value=L(2)*8+L(3)*4;$('m_de').value=L(1)*10+L(3)*5;
   const lv=Math.max(1,Math.floor(+$('x_lv').value||1)),t=ev&&ev.target&&ev.target.id,dr=$('m_dr'),pk=$('m_pk');
   $('m_w_dr').hidden=lv<55;$('m_w_pk').hidden=lv<45;
   if(lv<55)dr.value='0';if(lv<45)pk.value='0';
@@ -603,7 +689,7 @@ function mBuild(ev){
   
   const useDr=dr.value==='1'&&lv>=55,usePk=pk.value==='1'&&lv>=45&&normal;
   $('m_pkin').hidden=!usePk;
-  $('x_role').disabled=false;$('x_sk').disabled=false;
+  $('x_role').disabled=false;
   let h='';
   if(useDr)h='メカドローン・集中射撃: スキル係数 ×0.5 ×10ヒット / 範囲: 単体 / クールダウン: 30.0秒';
   if(usePk){const g=id=>+$(id).value||0,bA=(lv-1)*2+10,sum=(g('m_ch')+g('m_he')/80)+(g('m_cd')+g('m_de')/150),r=Math.round(sum*10+1e-9)/10,c=0.05+0.14*r;
@@ -611,52 +697,232 @@ function mBuild(ev){
   $('m_info').innerHTML=h;
 }
 $('tab5').addEventListener('input',mBuild);$('tab5').addEventListener('change',mBuild);
+const AR={'きれいなら やることない!':[1.8,0.9,2],'ターボクリーンモードォォ!':[1.6,1.6,2],'シールドバッシュ':[3.6,0.9,2],'挑発':[0.4,0.4,Infinity],'大地メテオ':[0.8,0.8,5],'ほこり払い':[1.44,0.72,2]};
+const ADEL={};   // スキルごとの攻撃発生までの秒数(未設定は0)
+// アタッカーのスキルのタイミング(30F=1秒): ad=攻撃発生(ダメージ処理) mf=乗物に乗れるまで ef=エフェクト終了まで
+const SKT={
+ 'きれいなら やることない!':{ad:3/30,mf:5/30,ef:20/30,cast:(en,at,base)=>at(3/30,()=>base(en))},
+ 'こんぺいとう花火～☆':{ad:25/30,mf:10/30,ef:33/30,cast:(en,at,base)=>at(25/30,()=>base(en))},
+ 'ターボクリーンモードォォ!':{ad:1/30,mf:25/30,ef:25/30,cast:(en,at,base,dE)=>{const al=en.filter(e=>e.hp>0);at(1/30,()=>{if(al[0]&&al[0].hp>0)al[0].hp-=dE(al[0],1.6);});at(10/30,()=>{for(const e of al.slice(1,3))if(e.hp>0)e.hp-=dE(e,1.6);});}}
+};
+function simCycle(srcs,bl,plan,tr,gap,mv,mb,dm,mt,cm,ideal){
+  dm=dm||0;mt=mt||0;cm=(cm==null||isNaN(cm))?20/30:cm;
+  const st=srcs.map(x=>({s:x,next:0,cnt:0,cv:0})),order=st.slice().sort((a,b)=>a.s.ord-b.s.ord);
+  let t=0,lock=0,mounted=true,mountReady=0;const visits=[];
+  for(let v=0;v<plan.length;v++){
+    const p=plan[v],t0=v?t+tr+(mounted?0:mt):0;
+    if(v)mounted=true;
+    const en=bl[p.b].map(e=>({hp:e.hp,max:e.hp,def:e.def,lv:e.lv,name:e.name,t:null}));
+    const exm=en.length>1?mb/(en.length-1):0;   // バッチ全体の移動時間を、敵と敵の間の移動回数で均等に割る
+    for(const x of st){x.cv=0;if(x.next===Infinity||x.next<t0)x.next=t0;}
+    const ev=[],alive=()=>en.some(e=>e.hp>0);
+    let g=0,tt=t0;
+    while(alive()&&g++<400000){
+      let pk=null,pe=0;
+      for(const x of order){if(x.next===Infinity)continue;const e=Math.max(x.next,lock+(x.s.dis&&mounted?dm:0));if(!pk||e<pe){pk=x;pe=e;}}
+      let ei=-1;for(let i=0;i<ev.length;i++)if(ei<0||ev[i].t<ev[ei].t)ei=i;
+      if(!pk&&ei<0)break;
+      if(ei>=0&&(!pk||ev[ei].t<=pe)){
+        const e=ev.splice(ei,1)[0];tt=e.t;e.fn();
+        let died=false;for(const x of en)if(x.hp<=0&&x.t==null){x.t=tt;died=true;}
+        if(died&&alive()){lock=Math.max(lock,Math.max(tt,mountReady)+(mounted?0:mt))+mv+exm;mounted=true;}
+      }else{
+        const s=pk.s;if(s.dis&&mounted)mounted=false;   // 通常のスキルは乗物から降りて攻撃する
+        const ad=s.timed?s.ad:(ADEL[s.n]||0);
+        if(s.timed)s.cast(en,(dt,fn)=>ev.push({t:pe+dt,fn}));else ev.push({t:pe+ad,fn:()=>s.cast(en)});
+        pk.cnt++;pk.cv++;
+        lock=(s.ef!=null&&!ideal)?pe+s.ef+cm:pe+ad+gap;   // エフェクト終了の20F後に次のスキル(分かっているスキルのみ)
+        if(s.dis)mountReady=pe+(s.mf!=null?s.mf:ad);
+        pk.next=(s.cd==null||(s.max&&pk.cv>=s.max))?Infinity:pe+ad+s.cd;
+      }
+    }
+    const done=!alive();
+    visits.push({b:p.b,c:p.c,start:t0,end:done?tt:null,done,en});
+    if(!done)break;
+    t=tt;
+  }
+  return {visits,cnt:st.map(x=>[x.s.n,x.cnt])};
+}
+
+let seqSteps=[];
+function simSeq(steps,list,gap,mv,mb){
+  const DM=1/30,MT=1/30,CM=20/30;
+  const en=list.map(e=>({hp:e.hp,max:e.hp,def:e.def,lv:e.lv,name:e.name,t:null}));
+  const exm=en.length>1?mb/(en.length-1):0,ev=[],nextOf=new Map(),log=[];
+  let lock=0,mounted=true,mountReady=0,tt=0;
+  const alive=()=>en.some(e=>e.hp>0);
+  const flush=up=>{for(;;){let ei=-1;for(let i=0;i<ev.length;i++)if(ev[i].t<=up&&(ei<0||ev[i].t<ev[ei].t))ei=i;if(ei<0)break;const e=ev.splice(ei,1)[0];tt=e.t;e.fn();let died=false;for(const x of en)if(x.hp<=0&&x.t==null){x.t=tt;died=true;}if(died&&alive()){lock=Math.max(lock,Math.max(tt,mountReady)+(mounted?0:MT))+mv+exm;mounted=true;}}};
+  for(const s of steps){
+    if(!alive()){log.push({n:s.n,skip:true});continue;}
+    const rdy=nextOf.has(s)?nextOf.get(s):0;
+    let pe=Math.max(rdy,lock+(s.dis&&mounted?DM:0));
+    for(let k=0;k<20;k++){flush(pe);if(!alive())break;const p2=Math.max(rdy,lock+(s.dis&&mounted?DM:0));if(p2<=pe)break;pe=p2;}
+    if(!alive()){log.push({n:s.n,skip:true});continue;}
+    if(s.dis&&mounted)mounted=false;
+    const ad=s.timed?s.ad:(ADEL[s.n]||0);
+    if(s.timed)s.cast(en,(dt,fn)=>ev.push({t:pe+dt,fn}));else ev.push({t:pe+ad,fn:()=>s.cast(en)});
+    log.push({n:s.n,cast:pe});
+    lock=(s.ef!=null)?pe+s.ef+CM:pe+ad+gap;
+    if(s.dis)mountReady=pe+(s.mf!=null?s.mf:ad);
+    nextOf.set(s,s.cd==null?Infinity:pe+ad+s.cd);
+  }
+  flush(Infinity);
+  const done=!alive();
+  return {en,log,done,end:done?Math.max(...en.map(e=>e.t)):null};
+}
+function qRender(all,soloL,batL){
+  const A=$('q_a'),T=$('q_t'),pa=A.value,pt=T.value;
+  A.innerHTML=all.map(o=>'<option value="'+o.id+'">'+o.label+'</option>').join('');
+  if(all.some(o=>o.id===pa))A.value=pa;
+  const groups=[['s','ソロ('+soloL.length+'体)',soloL]];
+  if(curKind==='normal')for(let k=1;k<=nb;k++)groups.push(['b'+k,'B'+k+'('+batL.filter(e=>e.b===k).length+'体)',batL.filter(e=>e.b===k)]);
+  T.innerHTML=groups.map(g=>'<option value="'+g[0]+'">'+g[1]+'</option>').join('');
+  if(groups.some(g=>g[0]===pt))T.value=pt;
+  const map={};all.forEach(o=>{map[o.id]=o;});
+  $('q_steps').innerHTML=seqSteps.map((id,i)=>'<div class="chip" style="cursor:default"><span>'+(i+1)+'. '+(map[id]?map[id].label:'(いまは使えません)')+'</span><button type="button" class="as" data-qup="'+i+'">▲</button><button type="button" class="as" data-qdn="'+i+'">▼</button><button type="button" class="as off" data-qdel="'+i+'">削除</button></div>').join('');
+  const out=$('q_out'),g=groups.find(x=>x[0]===T.value)||groups[0],list=g[2];
+  if(!seqSteps.length){out.innerHTML='<p class="note">手順を追加してください。</p>';return;}
+  if(!list.length){out.innerHTML='<p class="note">対象の敵がいません。</p>';return;}
+  const steps=seqSteps.map(id=>map[id]).filter(Boolean).map(o=>o.src);
+  if(!steps.length){out.innerHTML='<p class="note">使える手順がありません。</p>';return;}
+  const gv=id=>(+$(id).value||0),gap=($('b_gap').value!==''&&isFinite(+$('b_gap').value))?Math.max(0,+$('b_gap').value):1;
+  const rnd=steps.some(x=>x.n==='メカかぼちゃ')&&list.length>5,TT=rnd?200:1,runs=[];
+  for(let i=0;i<TT;i++)runs.push(simSeq(steps,list,gap,Math.max(0,gv('b_mv')),Math.max(0,gv('b_mb'))));
+  const mean=a=>a.reduce((x,y)=>x+y,0)/a.length,f2=x=>x.toFixed(2)+'秒',r0=runs[0];
+  const casts=r0.log.filter(l=>!l.skip);
+  const rows=r0.log.map((l,j)=>{
+    if(l.skip)return '<tr><td>'+(j+1)+'</td><td>'+l.n+'</td><td colspan="2">(全滅後のため使いません)</td></tr>';
+    const k=casts.indexOf(l),nx=k+1<casts.length?casts[k+1].cast:Infinity;
+    const kn=r0.en.filter(e=>e.t!=null&&e.t>=l.cast-1e-9&&e.t<nx-1e-9).length;
+    return '<tr><td>'+(j+1)+'</td><td>'+l.n+'</td><td>'+f2(l.cast)+'</td><td>'+(kn?kn+'体':'-')+'</td></tr>';
+  }).join('');
+  const dn=runs.filter(r=>r.done),kills=runs.map(r=>r.en.filter(e=>e.t!=null).length);
+  let sm='<tr><td>撃破</td><td><b>'+(rnd?'平均 '+mean(kills).toFixed(1):kills[0])+' / '+list.length+'体</b></td></tr>';
+  sm+='<tr><td>全滅までの時間</td><td><b>'+(dn.length?f2(mean(dn.map(r=>r.end)))+(rnd?'(全滅できる確率 '+Math.round(dn.length/TT*100)+'%)':''):'倒しきれません')+'</b></td></tr>';
+  out.innerHTML='<table><tr><th>手順</th><th>スキル</th><th>発動</th><th>この発動で倒した</th></tr>'+rows+'</table><table style="margin-top:12px"><tr><th>まとめ'+(rnd?'('+TT+'回の平均)':'')+'</th><th></th></tr>'+sm+'</table>';
+}
 function rBuild(){
-  const box=$('r_out'),E=curEnemy;
+  const box=$('r_out'),bbx=$('r_bat'),boss=curKind!=='normal',soloL=boss?(curEnemy?[curEnemy]:[]):extras,batL=boss?[]:bat,E=soloL[0]||batL[0];
   const lv=Math.max(1,Math.floor(+$('x_lv').value||1)),atk=+$('x_atk').value||0;
-  if(!E){box.innerHTML='<p class="note">敵を選択してください。</p>';return;}
-  if(!(atk>0)){box.innerHTML='<p class="note">自分の攻撃力を入力してください。</p>';return;}
-  const rows=[],base=10+2.5*lv,dmg=(a,k)=>Math.round(a*k*(1+curBuff)*base/(base+E.def)+1e-9);
+  const msg=m=>{const t='<p class="note">'+m+'</p>';box.innerHTML=t;bbx.innerHTML=t;$('q_out').innerHTML=t;};
+  if(!E){msg(curKind==='normal'?'敵を追加してください。':'敵を選択してください。');return;}
+  if(!(atk>0)){msg('自分の攻撃力を入力してください。');return;}
+  const rows=[],srcs=[],all=[],base=10+2.5*lv,dmg=(a,k)=>Math.round(a*k*(1+curBuff)*base/(base+E.def)+1e-9);
+  const dE=(e,k)=>Math.round(atk*k*(1+curBuff)*base/(base+e.def)+1e-9);
+  const seq=(hits,kf)=>en=>{for(let h=0;h<hits;h++){const t=en.find(e=>e.hp>0);if(!t)break;t.hp-=dE(t,kf(t));}};
+  const area=(k1,k2,n)=>en=>{const al=en.filter(e=>e.hp>0);if(!al.length)return;al[0].hp-=dE(al[0],k1);for(let i=1;i<=n&&i<al.length;i++)al[i].hp-=dE(al[i],k2);};
   const add=(n,k,hits,cd,per,sim,nc)=>{
     const tot=per*hits;let cnt=null;
     if(tot>0&&!nc){if(sim){let hp=E.hp,c=0;while(hp>0&&c<100000){hp-=sim(hp,E.hp);c++;}cnt=c;}else cnt=Math.ceil(E.hp/tot);}
     rows.push({n,k,per,hits,tot,cd,cnt});
   };
-  const s=XS[+$('x_role').value]&&XS[+$('x_role').value][+$('x_sk').value];
-  if(s&&s.atk&&(!s.only||s.only===curKind)){
-    const two=s.v.length===2&&s.v[1][0]==='敵HP30%以下';
-    s.v.filter(a=>a[0]!=='巻き込み').forEach(a=>{
-      const per=dmg(atk,a[1]);
-      let sim=null;
-      if(two&&a[0]==='通常'){const hi=dmg(atk,s.v[1][1])*s.h,lo=per*s.h;sim=(hp,mx)=>hp<=mx*0.3?hi:lo;}
-      add(s.n+(a[0]?'('+a[0]+')':''),a[1],s.h,s.cd,per,sim,two&&a[0]==='敵HP30%以下');
-    });
+  const r=+$('x_role').value;
+  XS[r].forEach((s,i)=>{
+    if(s.basic||!s.atk||(s.only&&s.only!==curKind)||lv<s.lv)return;
+    const sel=!!xSel[r+':'+i],two=s.v.length===2&&s.v[1][0]==='敵HP30%以下',vs=s.v.filter(a=>a[0]!=='巻き込み');
+    const lo=dmg(atk,vs[0][1])*s.h;
+    const ar=AR[s.n],bcast=ar?area(ar[0],ar[1],ar[2]):seq(s.h,two?(t=>t.hp<=t.max*0.3?s.v[1][1]:s.v[0][1]):(()=>vs[0][1])),T=SKT[s.n];
+    const ob={n:s.n,cd:s.cd,nom:lo,ord:xSel[r+':'+i],dis:true,cast:bcast};
+    if(T){ob.timed=true;ob.ad=T.ad;ob.ef=T.ef;ob.mf=T.mf;ob.cast=(en,at)=>T.cast(en,at,bcast,dE);}
+    if(sel){
+      vs.forEach(a=>{
+        const per=dmg(atk,a[1]);let sim=null;
+        if(two&&a[0]==='通常'){const hi=dmg(atk,s.v[1][1])*s.h,lo2=per*s.h;sim=(hp,mx)=>hp<=mx*0.3?hi:lo2;}
+        add(s.n+(a[0]?'('+a[0]+')':''),a[1],s.h,s.cd,per,sim,two&&a[0]==='敵HP30%以下');
+      });
+      srcs.push(ob);
+    }
+    all.push({id:'S'+r+':'+i,label:'S'+(i+1)+' '+s.n,src:ob});
+  });
+  {
+    const per=dmg(atk,1);
+    all.push({id:'N',label:'通常攻撃(1回)',src:{n:'通常攻撃',cd:1,nom:per,ord:1e6,dis:true,cast:seq(1,()=>1)}});
+    if($('n_on').value!=='0'){
+      const cm=$('n_on').value==='c',v=+$('n_val').value||1,iv=cm?1:Math.max(1,v),N=cm?Math.max(1,Math.floor(v)):0;
+      add('通常攻撃'+(cm?'('+N+'回)':'('+iv+'秒に1回)'),1,1,iv,per);if(cm)rows[rows.length-1].lim=N;
+      srcs.push({n:'通常攻撃',cd:iv,nom:per,max:N,ord:1e6,dis:true,cast:seq(1,()=>1)});
+    }
   }
-  if($('m_dr').value==='1'&&lv>=55)add('メカドローン・集中射撃',0.5,10,30,dmg(atk,0.5));
-  if($('m_pk').value==='1'&&lv>=45&&curKind==='normal'){
+  if(lv>=55){
+    const per=dmg(atk,0.5),dsrc={n:'メカドローン・集中射撃',cd:30,nom:per*10,ord:1e5+1,dis:false,timed:true,ad:6/30,cast:(en,at)=>{for(let h=0;h<10;h++)at(6/30+h*8/30,()=>{const t=en.find(e=>e.hp>0);if(t)t.hp-=dE(t,0.5);});}};
+    all.push({id:'D',label:'メカドローン・集中射撃',src:dsrc});
+    if($('m_dr').value==='1'){add('メカドローン・集中射撃',0.5,10,30,per);srcs.push(dsrc);}
+  }
+  if(lv>=45&&curKind==='normal'){
     const g=id=>+$(id).value||0,sum=(g('m_ch')+g('m_he')/80)+(g('m_cd')+g('m_de')/150),c=0.05+0.14*(Math.round(sum*10+1e-9)/10);
-    const bA=(lv-1)*2+10,att=15/(15+Math.max(0,E.lv-lv-5));
-    add('メカかぼちゃ',c,1,null,Math.round(bA*c*base/(base+E.def)*att+1e-9));
+    const bA=(lv-1)*2+10,att=15/(15+Math.max(0,E.lv-lv-5)),per=Math.round(bA*c*base/(base+E.def)*att+1e-9);
+    const psrc={n:'メカかぼちゃ',cd:30,nom:per*5,ord:1e5,dis:false,timed:true,ad:30/30,cast:(en,at)=>{const mk=t=>Math.round(bA*c*base/(base+t.def)*(15/(15+Math.max(0,t.lv-lv-5)))+1e-9),K=Math.max(1,Math.floor(+$('m_k').value||5)),J=Math.max(1,Math.floor(+$('m_j').value||2)),al0=en.filter(e=>e.hp>0),in0=al0.slice(0,K);for(let h=1;h<=5;h++)at(30/30+(h-1)*16/30,()=>{const pool=(h>=J?al0:in0).filter(e=>e.hp>0);if(!pool.length)return;for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}for(const e of pool.slice(0,5))e.hp-=mk(e);});}};
+    all.push({id:'P',label:'メカかぼちゃ(メカスキル欄の入力を使用)',src:psrc});
+    if($('m_pk').value==='1'){add('メカかぼちゃ',c,5,30,per);srcs.push(psrc);}
   }
-  if(!rows.length){box.innerHTML='<p class="note">選べるスキルがありません。</p>';return;}
+  qRender(all,soloL,batL);
+  if(!rows.length){const t='<p class="note">スキルを選択してください。</p>';box.innerHTML=t;bbx.innerHTML=t;return;}
   const f1d=x=>x.toLocaleString('ja-JP',{minimumFractionDigits:1,maximumFractionDigits:1});
-  box.innerHTML='<table><tr><th>スキル</th><th>スキル係数</th><th>1ヒット</th><th>ヒット数</th><th>1回の合計</th><th>クールダウン</th><th>秒間ダメージ</th><th>倒すのに必要な回数</th><th>討伐時間</th></tr>'
-   +rows.map(r=>'<tr><td>'+r.n+'</td><td>×'+(+r.k.toFixed(3))+'</td><td>'+fmt(r.per)+'</td><td>'+r.hits+'</td><td><b>'+fmt(r.tot)+'</b></td><td>'+(r.cd?f1d(r.cd)+'秒':'-')+'</td><td>'+(r.cd?f1d(r.tot/r.cd):'-')+'</td><td>'+(r.cnt==null?'-':fmt(r.cnt)+'回')+'</td><td>'+(r.cd&&r.cnt?f1d((r.cnt-1)*r.cd)+'秒':'-')+'</td></tr>').join('')+'</table>';
+  let hS='',hB='';
+  srcs.sort((a,b)=>a.ord-b.ord);
+  $('b_sw').hidden=$('b_mode').value!=='tail';
+  const K=Math.max(1,Math.floor(+$('b_k').value||1)),tr=Math.max(0,+$('b_tr').value||0),gap=($('b_gap').value!==''&&isFinite(+$('b_gap').value))?Math.max(0,+$('b_gap').value):1,mv=Math.max(0,+$('b_mv').value||0),mb=Math.max(0,+$('b_mb').value||0),dm=1/30,mt=1/30,cm=20/30;   // 乗降は1F、エフェクト終了後の待ちは20F(固定)
+  const runBlock=(bl,mode,o)=>{
+    const idx=bl.map((l,i)=>i).filter(i=>bl[i].length);
+    if(!idx.length||!srcs.length)return '';
+    const S=Math.min(idx.length,Math.max(1,Math.floor(+$('b_s').value||2))),plan=[];
+    if(mode==='once')idx.forEach(i=>plan.push({b:i,c:1}));
+    else if(mode==='simple'){for(let c=1;c<=K;c++)idx.forEach(i=>plan.push({b:i,c}));}
+    else{idx.forEach(i=>plan.push({b:i,c:1}));for(let c=2;c<=K;c++)idx.slice(S-1).forEach(i=>plan.push({b:i,c}));}
+    const rnd=srcs.some(x=>x.n==='メカかぼちゃ')&&bl.some(l=>l.length>5),T=rnd?200:1;
+    const runs=[];for(let i=0;i<T;i++)runs.push(simCycle(srcs,bl,plan,o.tr,o.gap,o.mv,o.mb,o.dm,o.mt,o.cm,o.ideal));
+    const mean=a=>a.reduce((x,y)=>x+y,0)/a.length,multi=mode!=='once';
+    const vis=plan.map((p,v)=>{const rs=runs.map(r=>r.visits[v]).filter(x=>x&&x.done);return {p,rs};});
+    let trs='',okAll=true,t='';
+    vis.forEach(o=>{
+      if(!okAll)return;
+      if(!o.rs.length){trs+='<tr><td>'+(multi?o.p.c+'周目':'-')+'</td><td>B'+(o.p.b+1)+'</td><td colspan="5"><b>倒せません</b></td></tr>';okAll=false;return;}
+      const st=mean(o.rs.map(x=>x.start)),en=mean(o.rs.map(x=>x.end));
+      const kt=rnd?'-':o.rs[0].en.map((e,i)=>(i+1)+'体目 '+f1d(e.t-o.rs[0].start)+'秒').join(' / ');
+      trs+='<tr><td>'+(multi?o.p.c+'周目':'-')+'</td><td>'+(bl.length>1||multi?'B'+(o.p.b+1):'-')+'</td><td>'+bl[o.p.b].length+'体</td><td>'+f1d(st)+'秒</td><td><b>'+f1d(en-st)+'秒</b></td><td>'+f1d(en)+'秒</td><td>'+kt+'</td></tr>';
+    });
+    t+='<table><tr><th>周</th><th>バッチ</th><th>敵</th><th>開始</th><th>全滅までの時間</th><th>終了(経過)</th><th>各敵の撃破</th></tr>'+trs+'</table>';
+    if(okAll){
+      const cyc={};vis.forEach(o=>{const c=o.p.c,st=mean(o.rs.map(x=>x.start)),en=mean(o.rs.map(x=>x.end));if(!cyc[c])cyc[c]={s:st,e:en};else cyc[c].e=en;});
+      const cs=Object.keys(cyc).map(Number),ct=cs.map(c=>cyc[c].e-cyc[c].s);
+      let sm='<tr><td>合計時間</td><td><b>'+f1d(mean(vis[vis.length-1].rs.map(x=>x.end)))+'秒</b></td></tr>';
+      if(mode==='simple')sm+='<tr><td>1周の時間(各周)</td><td>'+cs.map((c,i)=>c+'周目 '+f1d(ct[i])+'秒').join(' / ')+'</td></tr><tr><td>1周の平均</td><td><b>'+f1d(mean(ct))+'秒</b></td></tr>';
+      if(mode==='tail'){sm+='<tr><td>最初の通し(B1〜B'+(idx[idx.length-1]+1)+')</td><td>'+f1d(ct[0])+'秒</td></tr>';if(ct.length>1)sm+='<tr><td>繰り返し部分(B'+(idx[S-1]+1)+'〜)の平均</td><td><b>'+f1d(mean(ct.slice(1)))+'秒</b></td></tr>';}
+      if(o.dps)sm+='<tr><td>合計秒間ダメージ</td><td><b>'+f1d(srcs.reduce((a,x)=>a+(x.cd?x.nom/x.cd:0),0))+'</b></td></tr>';
+      sm+='<tr><td>使用回数</td><td>'+runs[0].cnt.map((c,i)=>c[0]+' '+(rnd?f1d(mean(runs.map(r=>r.cnt[i][1]))):fmt(c[1]))+'回').join(' / ')+'</td></tr>';
+      t+='<table style="margin-top:14px"><tr><th>まとめ'+(rnd?'('+T+'回の平均)':'')+'</th><th></th></tr>'+sm+'</table>';
+    }
+    return t;
+  };
+  if(soloL.length){
+    const skillTable='<table><tr><th>スキル</th><th>スキル係数</th><th>1ヒット</th><th>ヒット数</th><th>1回の合計</th><th>クールダウン</th><th>秒間ダメージ</th><th>倒すのに必要な回数</th><th>討伐時間</th></tr>'
+     +rows.map(r=>'<tr><td>'+r.n+'</td><td>×'+(+r.k.toFixed(3))+'</td><td>'+fmt(r.per)+'</td><td>'+r.hits+'</td><td><b>'+fmt(r.tot)+'</b></td><td>'+(r.cd?f1d(r.cd)+'秒':'-')+'</td><td>'+(r.cd?f1d(r.tot/r.cd):'-')+'</td><td>'+(r.cnt==null?'-':fmt(r.cnt)+'回'+(r.lim&&r.cnt>r.lim?'(指定'+r.lim+'回では不足)':''))+'</td><td>'+(r.cd&&r.cnt&&!(r.lim&&r.cnt>r.lim)?f1d((r.cnt-1)*r.cd)+'秒':'-')+'</td></tr>').join('')+'</table>';
+    hS+=(boss?'':'<p class="bhead">ソロ(ダメージ量)</p>')+skillTable+'<div style="height:12px"></div>'+runBlock([soloL],'once',{tr:0,gap:0,mv:0,mb:0,dm:0,mt:0,cm:0,ideal:true,dps:true});
+  }
+  if(batL.length){const bl=Array.from({length:nb},(_,k)=>batL.filter(e=>e.b===k+1));hB+='<p class="bhead">バッチ・サイクル(時間)</p>'+runBlock(bl,$('b_mode').value,{tr,gap,mv,mb,dm,mt,cm});}
+  box.innerHTML=hS||'<p class="note">'+(curKind==='normal'?'敵を追加してください。':'敵を選択してください。')+'</p>';
+  bbx.innerHTML=hB||'<p class="note">'+(boss?'フィールドボス・レイドボスは1体として計算します(ソロの結果を見てください)。':'バッチに敵を入れてください。')+'</p>';
 }
 let curBuff=0;
 function bBuild(ev){
   const t=ev&&ev.target&&ev.target.id;
   if(t==='x_role'&&$('x_role').value==='2')$('b_on').value='1';
-  const on=$('b_on').value==='1',raid=curKind==='raid';
-  $('b_raid').hidden=!(on&&raid);$('b_raid2').hidden=!(on&&raid);
-  let eff=0;
-  if(on){eff=13;if(raid){const st=(+$('b_ch').value||0)+(+$('b_cd').value||0);eff=13*Math.min(1.3,0.5+0.05*st);}}
+  const on=$('b_on').value==='1',eff=on?13:0;
   curBuff=eff/100;
   $('b_info').textContent=on?'攻撃力 +'+(Math.round(eff*10)/10)+'%':'';
 }
+function nBuild(){const on=$('n_on').value!=='0',c=$('n_on').value==='c';$('n_w2').hidden=!on;$('n_lab').textContent=c?'攻撃回数(回)':'間隔(秒)';$('n_val').step=c?'1':'0.1';}
+$('tab5').addEventListener('input',nBuild);$('tab5').addEventListener('change',nBuild);
 $('tab5').addEventListener('input',bBuild);$('tab5').addEventListener('change',bBuild);
 $('tab5').addEventListener('input',rBuild);$('tab5').addEventListener('change',rBuild);
-xBuild();mBuild();bBuild();rBuild();
+$('q_add').onclick=()=>{const v=$('q_a').value;if(v){seqSteps.push(v);rBuild();}};
+$('q_clr').onclick=()=>{seqSteps=[];rBuild();};
+$('q_steps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.qdel!==undefined)seqSteps.splice(+d.qdel,1);
+  else if(d.qup!==undefined&&+d.qup>0){const i=+d.qup;[seqSteps[i-1],seqSteps[i]]=[seqSteps[i],seqSteps[i-1]];}
+  else if(d.qdn!==undefined&&+d.qdn<seqSteps.length-1){const i=+d.qdn;[seqSteps[i+1],seqSteps[i]]=[seqSteps[i],seqSteps[i+1]];}
+  rBuild();});
+xBuild();mBuild();nBuild();bBuild();rBuild();
 buildCards();
 </script>
 </body>
